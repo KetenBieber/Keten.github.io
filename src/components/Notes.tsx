@@ -210,8 +210,15 @@ const Notes = () => {
                     rightIcon={<ExternalLinkIcon />}
                     onClick={() => {
                       if (note.externalUrl) {
-                        const relative = note.externalUrl.replace(/^\/+/, '')
-                        window.location.assign(`${import.meta.env.BASE_URL}${relative}`)
+                        // Absolute external URLs must not be prefixed with this site's base path.
+                        // Resolve relative URLs against Vite's base so subpath deployments also work.
+                        const target = new URL(
+                          note.externalUrl,
+                          new URL(import.meta.env.BASE_URL, window.location.origin),
+                        )
+                        if (target.protocol === 'https:' || target.protocol === 'http:') {
+                          window.location.assign(target.href)
+                        }
                         return
                       }
                       setSelected(note)
